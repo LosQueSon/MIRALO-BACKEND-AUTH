@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: miralo-auth-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: miralo_auth
+    ports:
+      - "5432:5432"
+    volumes:
+      - miralo_auth_data:/var/lib/postgresql/data
+
+volumes:
+  miralo_auth_data:

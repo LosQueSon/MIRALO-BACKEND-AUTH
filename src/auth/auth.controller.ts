@@ -7,35 +7,36 @@ import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
-    constructor(
-        private readonly authService: AuthService,
-        private readonly configService: ConfigService,
-    ) { }
+  constructor(
+    private readonly authService: AuthService,
+    private readonly configService: ConfigService,
+  ) {}
 
-    @Get('google')
-    @UseGuards(GoogleAuthGuard)
-    async googleAuth() {
-        // Passport redirige automáticamente a Google
-    }
+  @Get('google')
+  @UseGuards(GoogleAuthGuard)
+  async googleAuth() {
+    // Passport redirige automáticamente a Google
+  }
 
-    @Get('google/callback')
-    @UseGuards(GoogleAuthGuard)
-    async googleAuthCallback(@Req() req: Request, @Res() res: Response) {
-        const token = this.authService.generateJwt(req.user as any);
-        const frontendUrl = this.configService.get<string>('FRONTEND_URL');
+  @Get('google/callback')
+  @UseGuards(GoogleAuthGuard)
+  async googleAuthCallback(@Req() req: Request, @Res() res: Response) {
+    const result = await this.authService.loginWithGoogle(req.user as any);
+    const frontendUrl = this.configService.get<string>('FRONTEND_URL');
 
-        return res.json({
-            message: 'Login exitoso',
-            token,
-        });
-    }
+    return res.json({
+      message: 'Login exitoso',
+      token: result.access_token,
+      user: result.user,
+    });
+  }
 
-    @Get('me')
-    @UseGuards(JwtAuthGuard)
-    getProfile(@Req() req: Request) {
-        return {
-            message: 'Usuario autenticado',
-            user: req.user,
-        };
-    }
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  getProfile(@Req() req: Request) {
+    return {
+      message: 'Usuario autenticado',
+      user: req.user,
+    };
+  }
 }
