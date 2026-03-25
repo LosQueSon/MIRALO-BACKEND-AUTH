@@ -24,11 +24,7 @@ export class AuthController {
     const result = await this.authService.loginWithGoogle(req.user as any);
     const frontendUrl = this.configService.get<string>('FRONTEND_URL');
 
-    return res.json({
-      message: 'Login exitoso',
-      token: result.access_token,
-      user: result.user,
-    });
+    return res.redirect(`${frontendUrl}?token=${result.access_token}`);
   }
 
   @Get('me')
